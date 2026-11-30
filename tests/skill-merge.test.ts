@@ -1,59 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { SKILL_TREE, ULTIMATE_ACCELERATION_FACTOR, ULTIMATE_MERGE_RESONANCE_CAP } from '../src/data/skillTree';
+import {
+  SKILL_TREE,
+  ULTIMATE_ACCELERATION_FACTOR,
+  ULTIMATE_MERGE_RESONANCE_CAP,
+} from '../src/data/skillTree';
+import { WEAPON_FORM_ORDER } from '../src/data/weapons';
 import { SkillMergeSystem } from '../src/game/SkillMergeSystem';
 
-describe('Skill Tree, Morphing Weapons & Tier 1/2/3 Ultimate Merge', () => {
-  it('adapts normal attack profile freely when switching equipped weapon form', () => {
+describe('5-Weapon Morphing, Buff/Damage/Passive Categories & Tier Merge Rules', () => {
+  it('supports all 5 canonical weapon forms and adapts normal attack profile', () => {
+    expect(WEAPON_FORM_ORDER).toEqual([
+      'void_fists',
+      'aura_longsword',
+      'abyssal_scythe',
+      'aegis_shield',
+      'twin_blades',
+    ]);
+
     const sys = new SkillMergeSystem();
-    expect(sys.getNormalWeaponProfile().id).toBe('aura_longsword');
+    sys.equipNormalWeapon('void_fists');
+    expect(sys.getNormalWeaponProfile().comboHits).toBe(4);
 
-    sys.equipNormalWeapon('void_daggers');
-    expect(sys.getNormalWeaponProfile().comboHits).toBe(5);
-    expect(sys.getNormalWeaponProfile().speedScale).toBeGreaterThan(1.3);
-
-    sys.equipNormalWeapon('abyssal_greatsword');
+    sys.equipNormalWeapon('abyssal_scythe');
     expect(sys.getNormalWeaponProfile().reachX).toBeGreaterThan(90);
+
+    sys.equipNormalWeapon('aegis_shield');
+    expect(sys.getNormalWeaponProfile().poisePerHit).toBeGreaterThan(35);
   });
 
-  it('enforces Tier slot position (1/2/3) rather than power level and respects Resonance Cap', () => {
+  it('rejects passives and enforces single-tier or multi-tier allowedTiers on merge slots', () => {
     const sys = new SkillMergeSystem();
-    sys.unlockSkill('arcane_crescent_wave');
-    sys.unlockSkill('severing_zenith');
 
-    // Tier 2 skill cannot be placed into Tier 1 slot
-    const wrongTier = sys.assignToMergeSlot(1, 'arcane_crescent_wave');
-    expect(wrongTier.ok).toBe(false);
+    // Passive skills cannot be placed in any merge tier
+    expect(sys.assignToMergeSlot(1, 'passive_aura_flow').ok).toBe(false);
 
-    // Valid Tier 1 (2) + Tier 2 (3) + Tier 3 (4) = 9 <= 10
-    sys.unlockSkill('eclipse_rend');
-    sys.unlockSkill('fractured_guillotine');
+    // Damage skill (allowedTiers: [2, 3]) cannot be slotted into Tier 1
+    expect(sys.assignToMergeSlot(1, 'scythe_abyssal_reap').ok).toBe(false);
+    expect(sys.assignToMergeSlot(2, 'scythe_abyssal_reap').ok).toBe(true);
 
-    expect(sys.assignToMergeSlot(1, 'shadow_step_flurry').ok).toBe(true);
-    expect(sys.assignToMergeSlot(2, 'eclipse_rend').ok).toBe(true);
-    expect(sys.assignToMergeSlot(3, 'fractured_guillotine').ok).toBe(true);
+    // Flexible buff (allowedTiers: [1, 2, 3]) can slot into Tier 1, 2, or 3
+    expect(sys.assignToMergeSlot(1, 'fists_surge_stance').ok).toBe(true);
+    expect(sys.assignToMergeSlot(3, 'fists_surge_stance').ok).toBe(true);
     expect(sys.getLoadoutResonanceCost()).toBeLessThanOrEqual(ULTIMATE_MERGE_RESONANCE_CAP);
   });
 
-  it('executes Ultimate by accelerating merged Tier 1/2/3 skill animations instead of a standalone nuke', () => {
+  it('executes Ultimate by accelerating merged skills across multiple weapon forms', () => {
     const sys = new SkillMergeSystem();
-    sys.unlockSkill('eclipse_rend');
-    sys.unlockSkill('fractured_guillotine');
-
-    sys.assignToMergeSlot(1, 'shadow_step_flurry');   // Twin Daggers (0.34s)
-    sys.assignToMergeSlot(2, 'eclipse_rend');         // Twin Daggers (0.44s) -> Void Mark
-    sys.assignToMergeSlot(3, 'fractured_guillotine'); // Greatsword (0.68s) -> Detonate
+    sys.assignToMergeSlot(1, 'fists_surge_stance');    // Buff (Void Fists)
+    sys.assignToMergeSlot(2, 'twin_shadow_imprint');   // Buff (Twin Blades -> Void Mark)
+    sys.assignToMergeSlot(3, 'scythe_abyssal_reap');   // Damage (Great Scythe -> Detonate)
 
     const plan = sys.buildUltimatePlan();
     const rawTotal =
-      SKILL_TREE.shadow_step_flurry.baseDuration +
-      SKILL_TREE.eclipse_rend.baseDuration +
-      SKILL_TREE.fractured_guillotine.baseDuration;
+      SKILL_TREE.fists_surge_stance.baseDuration +
+      SKILL_TREE.twin_shadow_imprint.baseDuration +
+      SKILL_TREE.scythe_abyssal_reap.baseDuration;
 
     expect(plan.steps).toHaveLength(3);
     expect(plan.totalDuration).toBeLessThan(rawTotal / ULTIMATE_ACCELERATION_FACTOR + 0.05);
-    expect(plan.steps[0].skill.weaponForm).toBe('void_daggers');
-    expect(plan.steps[2].skill.weaponForm).toBe('abyssal_greatsword');
-    expect(plan.steps[2].synergyBonusMultiplier).toBeGreaterThan(1.2);
+    expect(plan.steps.map((s) => s.skill.weaponForm)).toEqual([
+      'void_fists',
+      'twin_blades',
+      'abyssal_scythe',
+    ]);
     expect(plan.synergyLabels).toContain('Void Mark Detonation (+25%)');
+    expect(plan.synergyLabels).toContain('Multi-Form Morph Chain (3 Weapons)');
   });
 });

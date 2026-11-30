@@ -1,8 +1,9 @@
 export type WeaponFormId =
+  | 'void_fists'
   | 'aura_longsword'
-  | 'void_daggers'
-  | 'abyssal_greatsword'
-  | 'astral_spear';
+  | 'abyssal_scythe'
+  | 'aegis_shield'
+  | 'twin_blades';
 
 export interface WeaponNormalAttackProfile {
   id: WeaponFormId;
@@ -19,63 +20,77 @@ export interface WeaponNormalAttackProfile {
 }
 
 export const WEAPON_FORMS: Record<WeaponFormId, WeaponNormalAttackProfile> = {
+  void_fists: {
+    id: 'void_fists',
+    name: 'Void Fists',
+    thaiName: 'หมัด',
+    normalAnimSet: 'anim_fists_4hit',
+    comboHits: 4,
+    damageScale: 0.78,
+    speedScale: 1.5,
+    reachX: 44,
+    poisePerHit: 20,
+    staminaCost: 9,
+    description: 'Ultra-fast close-quarters void strikes with crisp impact and high stagger rhythm.',
+  },
   aura_longsword: {
     id: 'aura_longsword',
     name: 'Void Longsword',
-    thaiName: 'ดาบยาวออร่า',
+    thaiName: 'ดาบยาว',
     normalAnimSet: 'anim_longsword_3hit',
     comboHits: 3,
     damageScale: 1.0,
     speedScale: 1.0,
-    reachX: 68,
+    reachX: 70,
     poisePerHit: 24,
     staminaCost: 14,
-    description: 'Balanced 3-hit slash cadence with clean reach and smooth parry recovery.',
+    description: 'Balanced 3-hit slash cadence with clean reach and smooth recovery.',
   },
-  void_daggers: {
-    id: 'void_daggers',
-    name: 'Twin Void Daggers',
-    thaiName: 'มีดคู่เงา',
-    normalAnimSet: 'anim_daggers_5hit',
-    comboHits: 5,
-    damageScale: 0.62,
-    speedScale: 1.45,
-    reachX: 46,
-    poisePerHit: 12,
-    staminaCost: 8,
-    description: 'Rapid close-range flurries with minimal recovery and fast dodge-cancels.',
-  },
-  abyssal_greatsword: {
-    id: 'abyssal_greatsword',
-    name: 'Abyssal Greatsword',
-    thaiName: 'ดาบใหญ่อเวจี',
-    normalAnimSet: 'anim_greatsword_2hit',
+  abyssal_scythe: {
+    id: 'abyssal_scythe',
+    name: 'Abyssal Great Scythe',
+    thaiName: 'เคียวใหญ่',
+    normalAnimSet: 'anim_scythe_2hit',
     comboHits: 2,
-    damageScale: 1.65,
-    speedScale: 0.72,
-    reachX: 94,
-    poisePerHit: 54,
-    staminaCost: 26,
-    description: 'Heavy sweeping arcs that shatter enemy poise and cleave multiple foes.',
-  },
-  astral_spear: {
-    id: 'astral_spear',
-    name: 'Astral Spear',
-    thaiName: 'หอกดารา',
-    normalAnimSet: 'anim_spear_3hit',
-    comboHits: 3,
-    damageScale: 0.95,
-    speedScale: 1.08,
+    damageScale: 1.58,
+    speedScale: 0.75,
     reachX: 98,
-    poisePerHit: 22,
-    staminaCost: 15,
-    description: 'Long linear thrusts that control spacing and punish enemy approaches.',
+    poisePerHit: 48,
+    staminaCost: 24,
+    description: 'Wide sweeping reap arcs that pull/cleave foes at extended range.',
+  },
+  aegis_shield: {
+    id: 'aegis_shield',
+    name: 'Living Void Shield',
+    thaiName: 'โล่',
+    normalAnimSet: 'anim_shield_2hit',
+    comboHits: 2,
+    damageScale: 0.9,
+    speedScale: 0.9,
+    reachX: 52,
+    poisePerHit: 42,
+    staminaCost: 13,
+    description: 'Heavy defensive bashes with strong guard stability and wide parry windows.',
+  },
+  twin_blades: {
+    id: 'twin_blades',
+    name: 'Twin Void Blades',
+    thaiName: 'ดาบคู่',
+    normalAnimSet: 'anim_twin_blades_5hit',
+    comboHits: 5,
+    damageScale: 0.65,
+    speedScale: 1.4,
+    reachX: 54,
+    poisePerHit: 14,
+    staminaCost: 10,
+    description: 'Relentless 5-hit dual-blade flurries weaving rapid slashes and dodge-cancels.',
   },
 };
 
 export const WEAPON_FORM_ORDER: WeaponFormId[] = [
+  'void_fists',
   'aura_longsword',
-  'void_daggers',
-  'abyssal_greatsword',
-  'astral_spear',
+  'abyssal_scythe',
+  'aegis_shield',
+  'twin_blades',
 ];

@@ -1,194 +1,213 @@
 import { WeaponFormId } from './weapons';
 
 /**
- * Merge Tier (1, 2, 3) defines the SLOT POSITION in the Ultimate Merge chain,
+ * Merge Tier (1, 2, 3) represents SLOT POSITIONS in the Ultimate Merge chain,
  * NOT raw power level:
- * - Tier 1: Opener / Positioning
- * - Tier 2: Bridge / Amplifier
- * - Tier 3: Finisher / Payoff
+ * - Tier 1 / 2 / 3: A skill's `allowedTiers` defines which slots it can occupy
+ *   (e.g., [1, 2, 3], [2, 3], single [2], or [] if non-mergeable / passive).
  */
 export type MergeTier = 1 | 2 | 3;
+
+export type SkillCategory = 'buff' | 'damage' | 'passive';
 
 export interface SkillNodeDef {
   id: string;
   name: string;
   thaiName: string;
-  weaponForm: WeaponFormId; // Strict 1 Weapon Form : Many Skills mapping
-  tier: MergeTier;
-  animationId: string;
-  baseDuration: number;     // Normal cast duration (seconds)
-  resonanceCost: number;    // Merge budget weight (1..5)
+  category: SkillCategory;
+  weaponForm: WeaponFormId | null; // Strict 1 Weapon : Many Skills (null only for global passives)
+  allowedTiers: MergeTier[];        // Empty [] for passive / non-tierable skills
+  animationId: string | null;
+  baseDuration: number;             // Normal animation duration (seconds)
+  resonanceCost: number;            // Merge budget weight
   manaCost: number;
   staminaCost: number;
   damageMultiplier: number;
   poiseDamage: number;
-  synergyTag: 'gap_close' | 'void_mark' | 'detonate' | 'projectile' | 'guard_break';
+  synergyTag: 'buff_tempo' | 'buff_guard' | 'void_mark' | 'detonate' | 'guard_break' | 'passive_core';
   prerequisiteIds: string[];
   description: string;
 }
 
+export const FULL_GAME_SKILL_TARGET_COUNTS = {
+  passive: 10,
+  buff: 20,
+  damage: 10,
+} as const;
+
 export const ULTIMATE_MERGE_RESONANCE_CAP = 10;
-export const ULTIMATE_ACCELERATION_FACTOR = 2.5; // 2.5x speed during Ultimate Merge!
+export const ULTIMATE_ACCELERATION_FACTOR = 2.5;
 
+/**
+ * Starter / Prototype Skill Roster (placeholder subset ahead of the full ~40-skill tree:
+ * ~10 passive, ~20 buff [tiers 1,2,3], ~10 damage [tiers 2,3]).
+ */
 export const SKILL_TREE: Record<string, SkillNodeDef> = {
-  // === Aura Longsword Branch (1 Weapon -> Multiple Skills) ===
-  void_draw_dash: {
-    id: 'void_draw_dash',
-    name: 'Void Draw Dash',
-    thaiName: 'พุ่งชักดาบสุญญากาศ',
-    weaponForm: 'aura_longsword',
-    tier: 1,
-    animationId: 'skill_ls_draw_dash',
-    baseDuration: 0.42,
-    resonanceCost: 3,
-    manaCost: 12,
-    staminaCost: 14,
-    damageMultiplier: 1.15,
-    poiseDamage: 24,
-    synergyTag: 'gap_close',
-    prerequisiteIds: [],
-    description: 'Morphs aura into Longsword for a rapid forward draw-cut that closes distance.',
-  },
-  arcane_crescent_wave: {
-    id: 'arcane_crescent_wave',
-    name: 'Arcane Crescent',
-    thaiName: 'คมดาบจันทรา',
-    weaponForm: 'aura_longsword',
-    tier: 2,
-    animationId: 'skill_ls_crescent',
-    baseDuration: 0.46,
-    resonanceCost: 3,
-    manaCost: 20,
-    staminaCost: 12,
-    damageMultiplier: 1.35,
-    poiseDamage: 30,
-    synergyTag: 'projectile',
-    prerequisiteIds: ['void_draw_dash'],
-    description: 'Sweeps the morphed Longsword to launch a piercing pale-cyan crescent arc.',
-  },
-  severing_zenith: {
-    id: 'severing_zenith',
-    name: 'Severing Zenith',
-    thaiName: 'สะบั้นยอดฟ้า',
-    weaponForm: 'aura_longsword',
-    tier: 3,
-    animationId: 'skill_ls_zenith',
-    baseDuration: 0.56,
-    resonanceCost: 4,
-    manaCost: 24,
-    staminaCost: 18,
-    damageMultiplier: 1.75,
-    poiseDamage: 48,
-    synergyTag: 'guard_break',
-    prerequisiteIds: ['arcane_crescent_wave'],
-    description: 'Twin rising-to-falling Longsword arc shattering guards and breaking poise.',
-  },
-
-  // === Twin Void Daggers Branch ===
-  shadow_step_flurry: {
-    id: 'shadow_step_flurry',
-    name: 'Shadow Step Flurry',
-    thaiName: 'ก้าวเงาแทงซ้อน',
-    weaponForm: 'void_daggers',
-    tier: 1,
-    animationId: 'skill_dg_shadow_step',
+  // === BUFF SKILLS (Tiers 1, 2, 3 — flexible or single-tier) ===
+  fists_surge_stance: {
+    id: 'fists_surge_stance',
+    name: 'Void Pulse Rush',
+    thaiName: 'เร่งชีพจรหมัดสุญญากาศ',
+    category: 'buff',
+    weaponForm: 'void_fists',
+    allowedTiers: [1, 2, 3],
+    animationId: 'skill_fists_pulse_buff',
     baseDuration: 0.34,
     resonanceCost: 2,
-    manaCost: 10,
-    staminaCost: 10,
-    damageMultiplier: 0.95,
-    poiseDamage: 16,
-    synergyTag: 'gap_close',
+    manaCost: 12,
+    staminaCost: 8,
+    damageMultiplier: 0.4,
+    poiseDamage: 12,
+    synergyTag: 'buff_tempo',
     prerequisiteIds: [],
-    description: 'Morphs aura into Twin Daggers for an evasive micro-dash and twin puncture.',
+    description: 'Flexible Buff (T1/T2/T3): Morphs aura into Fists to boost attack & dodge speed.',
   },
-  eclipse_rend: {
-    id: 'eclipse_rend',
-    name: 'Eclipse Rend',
-    thaiName: 'กรีดตราจันทรา',
-    weaponForm: 'void_daggers',
-    tier: 2,
-    animationId: 'skill_dg_eclipse_rend',
-    baseDuration: 0.44,
+  shield_aegis_bastion: {
+    id: 'shield_aegis_bastion',
+    name: 'Aegis Bastion',
+    thaiName: 'ปราการโล่ออร่า',
+    category: 'buff',
+    weaponForm: 'aegis_shield',
+    allowedTiers: [1, 2],
+    animationId: 'skill_shield_bastion',
+    baseDuration: 0.4,
     resonanceCost: 3,
     manaCost: 16,
-    staminaCost: 14,
-    damageMultiplier: 1.3,
-    poiseDamage: 22,
-    synergyTag: 'void_mark',
-    prerequisiteIds: ['shadow_step_flurry'],
-    description: '4 rapid Twin-Dagger cross-cuts implanting a Void Mark on the target.',
+    staminaCost: 10,
+    damageMultiplier: 0.55,
+    poiseDamage: 26,
+    synergyTag: 'buff_guard',
+    prerequisiteIds: [],
+    description: 'Buff (T1/T2): Morphs aura into Shield, granting hyper-armor & damage reduction.',
   },
-
-  // === Abyssal Greatsword Branch ===
-  crushing_sweep: {
-    id: 'crushing_sweep',
-    name: 'Crushing Sweep',
-    thaiName: 'กวาดอเวจี',
-    weaponForm: 'abyssal_greatsword',
-    tier: 2,
-    animationId: 'skill_gs_sweep',
-    baseDuration: 0.58,
+  twin_shadow_imprint: {
+    id: 'twin_shadow_imprint',
+    name: 'Eclipse Edge Infusion',
+    thaiName: 'เคลือบคมเงา',
+    category: 'buff',
+    weaponForm: 'twin_blades',
+    allowedTiers: [1, 2, 3],
+    animationId: 'skill_twin_infusion',
+    baseDuration: 0.36,
+    resonanceCost: 3,
+    manaCost: 15,
+    staminaCost: 10,
+    damageMultiplier: 0.7,
+    poiseDamage: 16,
+    synergyTag: 'void_mark',
+    prerequisiteIds: [],
+    description: 'Flexible Buff (T1/T2/T3): Twin-blade sweep infusing Void Mark onto strikes.',
+  },
+  longsword_azure_edge: {
+    id: 'longsword_azure_edge',
+    name: 'Azure Seam Awakening',
+    thaiName: 'ปลุกรอยร้าวฟ้า',
+    category: 'buff',
+    weaponForm: 'aura_longsword',
+    allowedTiers: [1],
+    animationId: 'skill_ls_azure_buff',
+    baseDuration: 0.42,
     resonanceCost: 3,
     manaCost: 18,
-    staminaCost: 20,
-    damageMultiplier: 1.45,
-    poiseDamage: 46,
-    synergyTag: 'guard_break',
+    staminaCost: 12,
+    damageMultiplier: 0.75,
+    poiseDamage: 20,
+    synergyTag: 'buff_tempo',
     prerequisiteIds: [],
-    description: 'Morphs aura into Greatsword for a wide hyper-armor sweep clearing threats.',
-  },
-  fractured_guillotine: {
-    id: 'fractured_guillotine',
-    name: 'Fractured Guillotine',
-    thaiName: 'กิโยตินแตกร้าว',
-    weaponForm: 'abyssal_greatsword',
-    tier: 3,
-    animationId: 'skill_gs_guillotine',
-    baseDuration: 0.68,
-    resonanceCost: 4,
-    manaCost: 26,
-    staminaCost: 24,
-    damageMultiplier: 1.95,
-    poiseDamage: 68,
-    synergyTag: 'detonate',
-    prerequisiteIds: ['crushing_sweep'],
-    description: 'Overhead Greatsword slam that detonates Void Marks for massive poise break.',
+    description: 'Opener Buff (T1 only): Ignites blue armor seams to empower chained skills.',
   },
 
-  // === Astral Spear Branch ===
-  piercing_bolt_thrust: {
-    id: 'piercing_bolt_thrust',
-    name: 'Piercing Bolt-Thrust',
-    thaiName: 'แทงศรดารา',
-    weaponForm: 'astral_spear',
-    tier: 1,
-    animationId: 'skill_sp_bolt_thrust',
-    baseDuration: 0.38,
+  // === DAMAGE SKILLS (Primarily Tiers 2, 3) ===
+  longsword_severing_crescent: {
+    id: 'longsword_severing_crescent',
+    name: 'Severing Crescent',
+    thaiName: 'คมดาบจันทรา',
+    category: 'damage',
+    weaponForm: 'aura_longsword',
+    allowedTiers: [2, 3],
+    animationId: 'skill_ls_crescent',
+    baseDuration: 0.48,
     resonanceCost: 3,
-    manaCost: 14,
-    staminaCost: 12,
-    damageMultiplier: 1.1,
-    poiseDamage: 22,
-    synergyTag: 'gap_close',
-    prerequisiteIds: [],
-    description: 'Morphs aura into Astral Spear for a long-reach thrust firing an azure spark.',
+    manaCost: 20,
+    staminaCost: 14,
+    damageMultiplier: 1.55,
+    poiseDamage: 34,
+    synergyTag: 'guard_break',
+    prerequisiteIds: ['longsword_azure_edge'],
+    description: 'Damage (T2/T3): Morphs aura into Longsword to unleash a piercing arc.',
   },
-  soul_tempest_lance: {
-    id: 'soul_tempest_lance',
-    name: 'Soul Tempest Lance',
-    thaiName: 'หอกพายุวิญญาณ',
-    weaponForm: 'astral_spear',
-    tier: 3,
-    animationId: 'skill_sp_tempest',
+  scythe_abyssal_reap: {
+    id: 'scythe_abyssal_reap',
+    name: 'Abyssal Reap',
+    thaiName: 'เคียวเกี่ยวอเวจี',
+    category: 'damage',
+    weaponForm: 'abyssal_scythe',
+    allowedTiers: [2, 3],
+    animationId: 'skill_scythe_reap',
     baseDuration: 0.62,
     resonanceCost: 4,
-    manaCost: 28,
-    staminaCost: 18,
-    damageMultiplier: 1.7,
-    poiseDamage: 50,
+    manaCost: 26,
+    staminaCost: 22,
+    damageMultiplier: 1.9,
+    poiseDamage: 60,
     synergyTag: 'detonate',
-    prerequisiteIds: ['piercing_bolt_thrust'],
-    description: 'Plants the morphed Spear to trigger 3 converging astral bolts.',
+    prerequisiteIds: [],
+    description: 'Damage (T2/T3): Morphs aura into Great Scythe for a sweeping poise-shattering reap.',
+  },
+  fists_void_breaker: {
+    id: 'fists_void_breaker',
+    name: 'Void Breaker Palm',
+    thaiName: 'ฝ่ามือทลายสุญญากาศ',
+    category: 'damage',
+    weaponForm: 'void_fists',
+    allowedTiers: [3],
+    animationId: 'skill_fists_breaker',
+    baseDuration: 0.46,
+    resonanceCost: 4,
+    manaCost: 22,
+    staminaCost: 18,
+    damageMultiplier: 1.85,
+    poiseDamage: 56,
+    synergyTag: 'detonate',
+    prerequisiteIds: ['fists_surge_stance'],
+    description: 'Finisher Damage (T3 only): Explosive close-range Fist strike detonating marks.',
+  },
+
+  // === PASSIVE SKILLS (Non-mergeable: allowedTiers = []) ===
+  passive_aura_flow: {
+    id: 'passive_aura_flow',
+    name: 'Restless Void Aura',
+    thaiName: 'กระแสออร่านิรันดร์',
+    category: 'passive',
+    weaponForm: null,
+    allowedTiers: [],
+    animationId: null,
+    baseDuration: 0,
+    resonanceCost: 0,
+    manaCost: 0,
+    staminaCost: 0,
+    damageMultiplier: 0,
+    poiseDamage: 0,
+    synergyTag: 'passive_core',
+    prerequisiteIds: [],
+    description: 'Passive: Increases stamina & mana recovery while weapon-morphing.',
+  },
+  passive_cracked_vessel: {
+    id: 'passive_cracked_vessel',
+    name: 'Fractured Resonance',
+    thaiName: 'ภาชนะแตกร้าว',
+    category: 'passive',
+    weaponForm: null,
+    allowedTiers: [],
+    animationId: null,
+    baseDuration: 0,
+    resonanceCost: 0,
+    manaCost: 0,
+    staminaCost: 0,
+    damageMultiplier: 0,
+    poiseDamage: 0,
+    synergyTag: 'passive_core',
+    prerequisiteIds: [],
+    description: 'Passive: Successful Parries generate extra Ultimate Resonance charge.',
   },
 };

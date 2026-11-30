@@ -31,16 +31,18 @@ export interface UltimateExecutionPlan {
 
 export class SkillMergeSystem {
   public unlockedSkillIds = new Set<string>([
-    'void_draw_dash',
-    'shadow_step_flurry',
-    'crushing_sweep',
-    'piercing_bolt_thrust',
+    'fists_surge_stance',
+    'shield_aegis_bastion',
+    'twin_shadow_imprint',
+    'longsword_azure_edge',
+    'scythe_abyssal_reap',
+    'passive_aura_flow',
   ]);
   public equippedNormalWeapon: WeaponFormId = 'aura_longsword';
   public loadout: UltimateMergeLoadout = {
-    tier1: 'shadow_step_flurry',
-    tier2: null,
-    tier3: null,
+    tier1: 'fists_surge_stance',
+    tier2: 'twin_shadow_imprint',
+    tier3: 'scythe_abyssal_reap',
   };
 
   public equipNormalWeapon(weaponId: WeaponFormId): void {
@@ -83,10 +85,16 @@ export class SkillMergeSystem {
     const skill = SKILL_TREE[skillId];
     if (!skill) return { ok: false, reason: 'Unknown skill' };
     if (!this.unlockedSkillIds.has(skillId)) return { ok: false, reason: 'Skill not unlocked yet' };
-    if (skill.tier !== tier) {
+    if (skill.category === 'passive' || skill.allowedTiers.length === 0) {
       return {
         ok: false,
-        reason: `${skill.name} belongs to Tier ${skill.tier}, not Tier ${tier}`,
+        reason: `${skill.name} is a non-mergeable ${skill.category} skill`,
+      };
+    }
+    if (!skill.allowedTiers.includes(tier)) {
+      return {
+        ok: false,
+        reason: `${skill.name} can only be merged into Tier ${skill.allowedTiers.join('/')} (not Tier ${tier})`,
       };
     }
 
@@ -113,11 +121,6 @@ export class SkillMergeSystem {
     if (tier === 3) this.loadout.tier3 = skillId;
   }
 
-  /**
-   * Builds the Ultimate Skill execution timeline:
-   * No single giant skill — instead, accelerates all merged Tier 1/2/3 animations
-   * (`ULTIMATE_ACCELERATION_FACTOR`) and overlaps transitions slightly into one fluid assault!
-   */
   public buildUltimatePlan(
     accelerationFactor = ULTIMATE_ACCELERATION_FACTOR
   ): UltimateExecutionPlan {
@@ -136,25 +139,24 @@ export class SkillMergeSystem {
     let cursor = 0;
 
     let hasVoidMark = false;
-    let hasGapClose = false;
+    let hasTempoBuff = false;
 
     for (let i = 0; i < activeSkills.length; i++) {
       const { tier, skill } = activeSkills[i];
       const accelDur = Number((skill.baseDuration / accelerationFactor).toFixed(3));
-      // Slight 25% overlap on chained skills so the morphing aura flows continuously
       const overlapOffset = i > 0 ? accelDur * 0.22 : 0;
       const startTime = Number(Math.max(0, cursor - overlapOffset).toFixed(3));
       const endTime = Number((startTime + accelDur).toFixed(3));
 
       let synergyMult = 1.0;
-      if (skill.synergyTag === 'gap_close') hasGapClose = true;
+      if (skill.synergyTag === 'buff_tempo') hasTempoBuff = true;
       if (skill.synergyTag === 'void_mark') hasVoidMark = true;
       if (skill.synergyTag === 'detonate' && hasVoidMark) {
         synergyMult += 0.25;
         synergyLabels.push('Void Mark Detonation (+25%)');
       }
-      if (i > 0 && hasGapClose && skill.tier >= 2) {
-        synergyMult += 0.10;
+      if (i > 0 && hasTempoBuff && skill.category === 'damage') {
+        synergyMult += 0.1;
       }
 
       steps.push({
@@ -170,7 +172,7 @@ export class SkillMergeSystem {
     }
 
     if (activeSkills.length === 3) {
-      const forms = new Set(activeSkills.map((s) => s.skill.weaponForm));
+      const forms = new Set(activeSkills.map((s) => s.skill.weaponForm).filter(Boolean));
       if (forms.size >= 2) {
         synergyLabels.push(`Multi-Form Morph Chain (${forms.size} Weapons)`);
       }
