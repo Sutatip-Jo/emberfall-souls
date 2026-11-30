@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emberfall Souls — 2D Sword & Magic Soulslike</title>
+    <meta
+      name="description"
+      content="2D Side-Scrolling Dark Fantasy Sword & Magic Soulslike Action RPG built for PC and AI-driven development."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top-Left Player Vitals & Loadout -->
+      <div id="hud-vitals" class="hud-panel hidden">
+        <div class="bar-group">
+          <div class="bar-label">HP <span id="hp-text">100 / 100</span></div>
+          <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">MP <span id="mana-text">60 / 60</span></div>
+          <div class="bar-track"><div id="mana-fill" class="bar-fill mana"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">STAMINA <span id="stamina-text">90 / 90</span></div>
+          <div class="bar-track"><div id="stamina-fill" class="bar-fill stamina"></div></div>
+        </div>
+        <div class="quick-slots">
+          <div class="slot-box" title="Crimson Flask [R]">
+            <span class="slot-key">R</span>
+            <span class="slot-title">Flask</span>
+            <span id="flask-count" class="slot-val">4</span>
+          </div>
+          <div class="slot-box" title="Switch Spell [Tab] / Cast [C]">
+            <span class="slot-key">C / Tab</span>
+            <span id="spell-name" class="slot-val">Ember Bolt</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right Soul Counter & Controls Hint -->
+      <div id="hud-souls" class="hud-panel hidden">
+        <div class="soul-badge">
+          <span class="soul-label">SOUL ESSENCE</span>
+          <span id="souls-value" class="soul-count">0</span>
+        </div>
+        <div class="level-badge">Level <span id="player-level">1</span></div>
+        <div class="mini-actions">
+          <button id="btn-mute" class="hud-btn" type="button">Audio: ON</button>
+          <button id="btn-ai-hud" class="hud-btn" type="button">AI Telemetry [F3]</button>
+        </div>
+      </div>
+
+      <!-- Adaptive Boss AI Telemetry Overlay (F3) -->
+      <aside id="ai-telemetry-panel" class="ai-panel hidden">
+        <div class="ai-header">ADAPTIVE BOSS AI TELEMETRY</div>
+        <div id="ai-phase" class="ai-row">Phase: 1</div>
+        <div id="ai-habit" class="ai-row">Detected Style: Balanced Duelist</div>
+        <div id="ai-last-move" class="ai-row">Last Action: —</div>
+        <div id="ai-reason" class="ai-reason">Awaiting Boss Arena engagement...</div>
+      </aside>
+
+      <!-- Boss Health Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-title-row">
+          <span id="boss-name" class="boss-name">Vaelor, The Ashen Warden</span>
+          <span id="boss-phase-tag" class="boss-phase">PHASE I</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="boss-hp-fill" class="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <!-- World Prompt & Lore Banner -->
+      <div id="interact-prompt" class="interact-prompt hidden"></div>
+      <div id="lore-toast" class="lore-toast hidden">
+        <div id="lore-title" class="lore-title"></div>
+        <div id="lore-text" class="lore-text"></div>
+      </div>
+
+      <!-- Soulslike Full-Width Center Banner (Death / Victory / Reclaim) -->
+      <div id="center-banner" class="center-banner hidden">
+        <div id="banner-title" class="banner-title"></div>
+        <div id="banner-subtitle" class="banner-subtitle"></div>
+      </div>
+
+      <!-- Bonfire Sanctuary Level-Up Modal -->
+      <div id="bonfire-modal" class="modal-overlay hidden">
+        <div class="modal-panel">
+          <h2>ASHEN SHRINE SANCTUARY</h2>
+          <p class="modal-sub">Channel Soul Essence into vessel strength. Enemies outside have risen anew.</p>
+          <div class="sanctuary-stats">
+            <span>Available Souls: <strong id="bf-souls">0</strong></span>
+            <span>Next Level Cost: <strong id="bf-cost">80</strong></span>
+          </div>
+          <div class="attr-list">
+            <div class="attr-row">
+              <div>
+                <strong>Vitality</strong>
+                <small>Max Health</small>
+              </div>
+              <span id="attr-vitality">10</span>
+              <button class="upgrade-btn" data-attr="vitality" type="button">+1</button>
+            </div>
+            <div class="attr-row">
+              <div>
+                <strong>Endurance</strong>
+                <small>Max Stamina & Regen</small>
+              </div>
+              <span id="attr-endurance">10</span>
+              <button class="upgrade-btn" data-attr="endurance" type="button">+1</button>
+            </div>
+            <div class="attr-row">
+              <div>
+                <strong>Strength</strong>
+                <small>Sword Damage</small>
+              </div>
+              <span id="attr-strength">10</span>
+              <button class="upgrade-btn" data-attr="strength" type="button">+1</button>
+            </div>
+            <div class="attr-row">
+              <div>
+                <strong>Intelligence</strong>
+                <small>Max Mana & Spell Power</small>
+              </div>
+              <span id="attr-intelligence">10</span>
+              <button class="upgrade-btn" data-attr="intelligence" type="button">+1</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-leave-bonfire" class="primary-btn" type="button">Rise From Shrine [Esc]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Screen -->
+      <div id="title-screen" class="title-overlay">
+        <div class="title-card">
+          <div class="title-crest">2D DARK FANTASY SOULSLIKE</div>
+          <h1>EMBERFALL SOULS</h1>
+          <p class="title-tagline">
+            Steel, Sorcery, and Adaptive Bosses in a Shattered Ashen Kingdom.
+          </p>
+          <div class="controls-grid">
+            <div><span>Move / Jump</span><strong>A D / Space</strong></div>
+            <div><span>Dodge Roll (i-frames)</span><strong>Shift</strong></div>
+            <div><span>Light / Heavy Sword</span><strong>J / U or Mouse</strong></div>
+            <div><span>Parry / Riposte</span><strong>Q</strong></div>
+            <div><span>Cast / Switch Spell</span><strong>C / Tab</strong></div>
+            <div><span>Crimson Flask / Shrine</span><strong>R / E</strong></div>
+          </div>
+          <div class="title-actions">
+            <button id="btn-start-game" class="primary-btn" type="button">Enter the Ashen Kingdom</button>
+            <button id="btn-reset-save" class="secondary-btn" type="button">New Pilgrimage (Reset Save)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
