@@ -201,6 +201,23 @@
           </div>
         </div>
       </div>
+
+      <!-- Optional On-Screen Mobile Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-left">
+          <button id="tc-left" class="tc-btn" type="button">◀</button>
+          <button id="tc-right" class="tc-btn" type="button">▶</button>
+        </div>
+        <div class="touch-right">
+          <button data-action="roll" class="tc-btn" type="button">Roll</button>
+          <button data-action="jump" class="tc-btn" type="button">Jump</button>
+          <button data-action="lightAttack" class="tc-btn primary" type="button">Sword</button>
+          <button data-action="parry" class="tc-btn" type="button">Parry</button>
+          <button data-action="castSpell" class="tc-btn" type="button">Magic</button>
+          <button data-action="heal" class="tc-btn" type="button">Flask</button>
+          <button data-action="interact" class="tc-btn" type="button">Shrine</button>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

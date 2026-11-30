@@ -2,6 +2,7 @@ import { LanguageCode, LOCALES } from '../data/locale';
 import { getLevelUpCost } from '../data/playerConfig';
 import { SPELLS } from '../data/spells';
 import { LiveTuningConfig, resetTuningConfig, TUNING_CONFIG } from '../data/tuningConfig';
+import { ActionName } from '../engine/InputManager';
 import { PlayerAttributes } from '../engine/types';
 import { GameEngine, HudStateSnapshot } from '../game/GameEngine';
 
@@ -45,6 +46,7 @@ export class HudController {
   private hudVitals = document.getElementById('hud-vitals')!;
   private hudSouls = document.getElementById('hud-souls')!;
   private titleScreen = document.getElementById('title-screen')!;
+  private touchControls = document.getElementById('touch-controls')!;
   private lang: LanguageCode = (localStorage.getItem('emberfall_lang') as LanguageCode) || 'en';
 
   constructor(private engine: GameEngine, onStart: () => void, onReset: () => Promise<void>) {
@@ -52,6 +54,9 @@ export class HudController {
       this.titleScreen.classList.add('hidden');
       this.hudVitals.classList.remove('hidden');
       this.hudSouls.classList.remove('hidden');
+      if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        this.touchControls.classList.remove('hidden');
+      }
       onStart();
     });
 
@@ -97,8 +102,44 @@ export class HudController {
       });
     });
 
+    this.bindTouchControls();
     this.bindTuningControls();
     this.applyLocalization();
+  }
+
+  private bindTouchControls(): void {
+    const leftBtn = document.getElementById('tc-left')!;
+    const rightBtn = document.getElementById('tc-right')!;
+
+    const bindHold = (el: HTMLElement, dir: number) => {
+      const start = (e: Event) => {
+        e.preventDefault();
+        this.engine.input.setVirtualAxis(dir);
+      };
+      const end = (e: Event) => {
+        e.preventDefault();
+        this.engine.input.setVirtualAxis(0);
+      };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', end);
+      el.addEventListener('mouseleave', end);
+    };
+
+    bindHold(leftBtn, -1);
+    bindHold(rightBtn, 1);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
+      const action = btn.dataset.action as ActionName;
+      const fire = (e: Event) => {
+        e.preventDefault();
+        this.engine.input.pushBuffer(action);
+      };
+      btn.addEventListener('touchstart', fire, { passive: false });
+      btn.addEventListener('mousedown', fire);
+    });
   }
 
   private bindTuningControls(): void {

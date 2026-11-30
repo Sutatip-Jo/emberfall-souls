@@ -123,6 +123,12 @@ export class InputManager {
     this.buffer.push({ action, expiresAt: this.nowSec + this.bufferWindow });
   }
 
+  private virtualAxis = 0;
+
+  public setVirtualAxis(axis: number): void {
+    this.virtualAxis = axis;
+  }
+
   public update(dt: number): void {
     this.nowSec += dt;
     this.pollGamepad();
@@ -135,9 +141,10 @@ export class InputManager {
   }
 
   public getHorizontalAxis(): number {
-    let axis = 0;
+    let axis = this.virtualAxis;
     if (this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft')) axis -= 1;
     if (this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight')) axis += 1;
+    axis = Math.max(-1, Math.min(1, axis));
 
     const gp = this.getActiveGamepad();
     if (gp && Math.abs(gp.axes[0] ?? 0) > 0.22) {
