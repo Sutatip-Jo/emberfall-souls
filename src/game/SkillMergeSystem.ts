@@ -1,4 +1,6 @@
 import {
+  MERGE_PATTERNS,
+  MergePatternId,
   MergeTier,
   SKILL_TREE,
   SkillNodeDef,
@@ -7,14 +9,9 @@ import {
 } from '../data/skillTree';
 import { WEAPON_FORMS, WeaponFormId } from '../data/weapons';
 
-export interface UltimateMergeLoadout {
-  tier1: string | null;
-  tier2: string | null;
-  tier3: string | null;
-}
-
 export interface UltimateExecutionStep {
-  tier: MergeTier;
+  slotIndex: number;
+  acceptedTiers: MergeTier[];
   skill: SkillNodeDef;
   startTime: number;
   endTime: number;
@@ -23,6 +20,7 @@ export interface UltimateExecutionStep {
 }
 
 export interface UltimateExecutionPlan {
+  pattern: MergePatternId;
   steps: UltimateExecutionStep[];
   totalDuration: number;
   totalResonanceCost: number;
@@ -35,15 +33,40 @@ export class SkillMergeSystem {
     'shield_aegis_bastion',
     'twin_shadow_imprint',
     'longsword_azure_edge',
+    'twin_cross_rend',
+    'shield_shock_bash',
     'scythe_abyssal_reap',
     'passive_aura_flow',
   ]);
   public equippedNormalWeapon: WeaponFormId = 'aura_longsword';
-  public loadout: UltimateMergeLoadout = {
-    tier1: 'fists_surge_stance',
-    tier2: 'twin_shadow_imprint',
-    tier3: 'scythe_abyssal_reap',
-  };
+  public pattern: MergePatternId = 'chain_5';
+  public slots: Array<string | null> = [
+    'longsword_azure_edge',
+    'twin_shadow_imprint',
+    'twin_cross_rend',
+    'shield_shock_bash',
+    'scythe_abyssal_reap',
+  ];
+
+  public setMergePattern(pattern: MergePatternId): void {
+    this.pattern = pattern;
+    const len = MERGE_PATTERNS[pattern].length;
+    const next: Array<string | null> = [];
+    for (let i = 0; i < len; i++) {
+      const existing = this.slots[i] ?? null;
+      const accepted = MERGE_PATTERNS[pattern][i];
+      if (existing && SKILL_TREE[existing]?.allowedTiers.some((t) => accepted.includes(t))) {
+        next.push(existing);
+      } else {
+        next.push(null);
+      }
+    }
+    this.slots = next;
+  }
+
+  public getAcceptedTiersForSlot(slotIndex: number): MergeTier[] {
+    return MERGE_PATTERNS[this.pattern][slotIndex] ?? [];
+  }
 
   public equipNormalWeapon(weaponId: WeaponFormId): void {
     this.equippedNormalWeapon = weaponId;
@@ -65,20 +88,25 @@ export class SkillMergeSystem {
     return true;
   }
 
-  public getLoadoutResonanceCost(candidate: UltimateMergeLoadout = this.loadout): number {
+  public getLoadoutResonanceCost(candidate: Array<string | null> = this.slots): number {
     let total = 0;
-    for (const id of [candidate.tier1, candidate.tier2, candidate.tier3]) {
+    for (const id of candidate) {
       if (id && SKILL_TREE[id]) total += SKILL_TREE[id].resonanceCost;
     }
     return total;
   }
 
-  public assignToMergeSlot(
-    tier: MergeTier,
+  public assignToSlot(
+    slotIndex: number,
     skillId: string | null
   ): { ok: boolean; reason?: string } {
+    const acceptedTiers = MERGE_PATTERNS[this.pattern][slotIndex];
+    if (!acceptedTiers) {
+      return { ok: false, reason: `Invalid slot index ${slotIndex} for pattern ${this.pattern}` };
+    }
+
     if (skillId === null) {
-      this.setSlot(tier, null);
+      this.slots[slotIndex] = null;
       return { ok: true };
     }
 
@@ -91,19 +119,18 @@ export class SkillMergeSystem {
         reason: `${skill.name} is a non-mergeable ${skill.category} skill`,
       };
     }
-    if (!skill.allowedTiers.includes(tier)) {
+
+    const compatible = skill.allowedTiers.some((t) => acceptedTiers.includes(t));
+    if (!compatible) {
       return {
         ok: false,
-        reason: `${skill.name} can only be merged into Tier ${skill.allowedTiers.join('/')} (not Tier ${tier})`,
+        reason: `${skill.name} (Tier ${skill.allowedTiers.join('/')}) does not fit Slot ${slotIndex + 1} (accepts Tier ${acceptedTiers.join('/')})`,
       };
     }
 
-    const nextLoadout: UltimateMergeLoadout = { ...this.loadout };
-    if (tier === 1) nextLoadout.tier1 = skillId;
-    if (tier === 2) nextLoadout.tier2 = skillId;
-    if (tier === 3) nextLoadout.tier3 = skillId;
-
-    const cost = this.getLoadoutResonanceCost(nextLoadout);
+    const nextSlots = [...this.slots];
+    nextSlots[slotIndex] = skillId;
+    const cost = this.getLoadoutResonanceCost(nextSlots);
     if (cost > ULTIMATE_MERGE_RESONANCE_CAP) {
       return {
         ok: false,
@@ -111,28 +138,23 @@ export class SkillMergeSystem {
       };
     }
 
-    this.loadout = nextLoadout;
+    this.slots = nextSlots;
     return { ok: true };
-  }
-
-  private setSlot(tier: MergeTier, skillId: string | null): void {
-    if (tier === 1) this.loadout.tier1 = skillId;
-    if (tier === 2) this.loadout.tier2 = skillId;
-    if (tier === 3) this.loadout.tier3 = skillId;
   }
 
   public buildUltimatePlan(
     accelerationFactor = ULTIMATE_ACCELERATION_FACTOR
   ): UltimateExecutionPlan {
-    const rawIds: Array<[MergeTier, string | null]> = [
-      [1, this.loadout.tier1],
-      [2, this.loadout.tier2],
-      [3, this.loadout.tier3],
-    ];
-
-    const activeSkills = rawIds
-      .filter(([, id]) => Boolean(id && SKILL_TREE[id]))
-      .map(([tier, id]) => ({ tier, skill: SKILL_TREE[id!] }));
+    const template = MERGE_PATTERNS[this.pattern];
+    const activeEntries = this.slots
+      .map((id, idx) => ({
+        slotIndex: idx,
+        acceptedTiers: template[idx] ?? [],
+        skill: id ? SKILL_TREE[id] : undefined,
+      }))
+      .filter((entry): entry is { slotIndex: number; acceptedTiers: MergeTier[]; skill: SkillNodeDef } =>
+        Boolean(entry.skill)
+      );
 
     const steps: UltimateExecutionStep[] = [];
     const synergyLabels: string[] = [];
@@ -141,10 +163,10 @@ export class SkillMergeSystem {
     let hasVoidMark = false;
     let hasTempoBuff = false;
 
-    for (let i = 0; i < activeSkills.length; i++) {
-      const { tier, skill } = activeSkills[i];
+    for (let i = 0; i < activeEntries.length; i++) {
+      const { slotIndex, acceptedTiers, skill } = activeEntries[i];
       const accelDur = Number((skill.baseDuration / accelerationFactor).toFixed(3));
-      const overlapOffset = i > 0 ? accelDur * 0.22 : 0;
+      const overlapOffset = i > 0 ? accelDur * 0.24 : 0;
       const startTime = Number(Math.max(0, cursor - overlapOffset).toFixed(3));
       const endTime = Number((startTime + accelDur).toFixed(3));
 
@@ -155,12 +177,13 @@ export class SkillMergeSystem {
         synergyMult += 0.25;
         synergyLabels.push('Void Mark Detonation (+25%)');
       }
-      if (i > 0 && hasTempoBuff && skill.category === 'damage') {
+      if (i > 0 && hasTempoBuff && skill.category === 'weapon_skill') {
         synergyMult += 0.1;
       }
 
       steps.push({
-        tier,
+        slotIndex,
+        acceptedTiers,
         skill,
         startTime,
         endTime,
@@ -171,14 +194,15 @@ export class SkillMergeSystem {
       cursor = endTime;
     }
 
-    if (activeSkills.length === 3) {
-      const forms = new Set(activeSkills.map((s) => s.skill.weaponForm).filter(Boolean));
+    if (activeEntries.length >= 3) {
+      const forms = new Set(activeEntries.map((s) => s.skill.weaponForm).filter(Boolean));
       if (forms.size >= 2) {
         synergyLabels.push(`Multi-Form Morph Chain (${forms.size} Weapons)`);
       }
     }
 
     return {
+      pattern: this.pattern,
       steps,
       totalDuration: Number(cursor.toFixed(3)),
       totalResonanceCost: this.getLoadoutResonanceCost(),
