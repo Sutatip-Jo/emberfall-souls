@@ -83,5 +83,5 @@ npm run pc:build
 - `src/game/` — `Player`, `Enemy`, `AdaptiveBossAI`, `Projectile`, `ParticleSystem`, `World`, `GameEngine`
 - `src/ui/` — Dark Fantasy HUD, Live Balance Tuner (`F2`), Bonfire Level-Up Sanctuary, Boss Health Bar, AI Telemetry Panel (`F3`)
 - `electron/` — Native PC desktop window and file save IPC bridge
-- `docs/` — [Game Design Document](docs/GAME_DESIGN.md), [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md), & [Publishing Roadmap](docs/PUBLISHING_ROADMAP.md)
+- `docs/` — [Theme & Art Bible](docs/theme.md), [Model & Animation Spec](docs/model_spec.md), [Game Design Document](docs/GAME_DESIGN.md), [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md), & [Publishing Roadmap](docs/PUBLISHING_ROADMAP.md)
 - `tests/` — Headless Vitest suites for Soulslike combat and Adaptive Boss AI
