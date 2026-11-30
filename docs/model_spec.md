@@ -14,6 +14,7 @@
   - **Knight-Style Decaying Armor**: Chipped, corroded dark iron cuirass, cracked shoulder pauldrons, weathered greaves & gauntlets (`#1B1D21` base, `#3A3F47` worn edges, `#5D646E` nicks/scratches).
   - **Tattered Cloak**: Asymmetric torn dark cloth mantle & trailing cloak (`#0E0F12` – `#1D1E22`) draped over the decaying armor.
   - **Unarmed First**: Base character model is validated **without a weapon** in a dedicated **Monochrome Look-Dev Studio Room** before attaching modular weapons (`weapon_sword`) or placing into World 1.
+  - **60° 3/4 Heroic Camera Angle**: For side-scrolling Idle and Walk poses, the torso and head angle **~60° toward the camera** (rather than a flat 90° profile) so both decayed pauldrons, the cracked cuirass, the bronze clasp, and both pale non-human eyes read with dimensional depth.
 
 ---
 
