@@ -18,15 +18,17 @@
 
 ---
 
-## 2. Pixel Grid & Rendering Standard
+## 2. Pixel Grid & Rendering Standard (LOCKED: ~128–130 Screen px)
 
-- **Art Style**: High-Detail Dark Fantasy Pixel Art (*Blasphemous / Moonscars* detail density + *Silksong* silhouette clarity).
-- **Pixel Rendering Rule**: `ctx.imageSmoothingEnabled = false` (crisp nearest-neighbor pixel edges).
-- **Base Frame Box**: `64 × 64` art pixels (anchored bottom-center at foot contact, representing `34 × 58` world units).
-- **Enemy / Boss Hierarchy**:
-  - Hero & Standard Husk: `64 × 64` px (`1.0x`)
-  - Heavy Sentinel: `80 × 80` px (`1.35x`)
-  - Boss (`Vaelor`): `128 × 128` px (`1.65x`)
+- **Art Style**: High-Detail Pixel Art (*Blasphemous / Moonscars* detail density + *Silksong* silhouette clarity).
+- **Logical Viewport & Integer Scale**:
+  - Logical Art Viewport: **`640 × 360`** (rendered at **`2x` integer scale = `1280 × 720` / `~768p`** with `ctx.imageSmoothingEnabled = false`).
+  - **Hero Standing Height**: **`~64–65` art pixels** (`64 art px × 2 = 128 screen px`, matching the approved **`130px`** screen scale on World 1 `v5`!).
+  - **Hero Sprite Frame Box**: **`80 × 80` art pixels** (giving margin around the `64px` body for billowing cloak tails & modular sword swings, anchored bottom-center at foot contact).
+- **Enemy / Boss Hierarchy (at `2x` scale)**:
+  - Hero & Standard Husk: `~64` art px tall (`~128` screen px, `80 × 80` frame)
+  - Heavy Sentinel: `~86` art px tall (`~172` screen px, `96 × 96` frame)
+  - Boss (`Vaelor`): `~112` art px tall (`~224` screen px, `144 × 144` frame)
 
 ---
 
