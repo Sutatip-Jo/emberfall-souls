@@ -1,5 +1,6 @@
 import { computeDerivedStats, PLAYER_CONFIG } from '../data/playerConfig';
 import { SPELLS, SPELL_ORDER } from '../data/spells';
+import { TUNING_CONFIG } from '../data/tuningConfig';
 import { AudioEngine } from '../engine/AudioEngine';
 import { InputManager } from '../engine/InputManager';
 import {
@@ -74,7 +75,7 @@ export class Player {
     const derived = computeDerivedStats(this.attributes);
     this.maxHp = derived.maxHp;
     this.maxStamina = derived.maxStamina;
-    this.staminaRegen = derived.staminaRegen;
+    this.staminaRegen = derived.staminaRegen + (TUNING_CONFIG.staminaRegenPerSec - PLAYER_CONFIG.staminaRegenPerSec);
     this.maxMana = derived.maxMana;
     this.baseSwordDamage = derived.baseSwordDamage;
     this.spellPower = derived.spellPower;
@@ -108,7 +109,7 @@ export class Player {
     if (this.state === 'roll') {
       return (
         this.stateTimer >= PLAYER_CONFIG.rollIFramesStart &&
-        this.stateTimer <= PLAYER_CONFIG.rollIFramesEnd
+        this.stateTimer <= TUNING_CONFIG.rollIFramesEnd
       );
     }
     return false;
@@ -148,7 +149,7 @@ export class Player {
 
     if (this.state === 'dead') {
       this.vx *= 0.85;
-      this.vy = Math.min(PLAYER_CONFIG.maxFallSpeed, this.vy + PLAYER_CONFIG.gravity * dt);
+      this.vy = Math.min(PLAYER_CONFIG.maxFallSpeed, this.vy + TUNING_CONFIG.gravity * dt);
       return;
     }
 
@@ -163,10 +164,12 @@ export class Player {
     }
 
     // Stamina & Mana passive regeneration
+    const liveStaminaRegen =
+      this.staminaRegen + (TUNING_CONFIG.staminaRegenPerSec - PLAYER_CONFIG.staminaRegenPerSec);
     if (this.staminaRegenDelayTimer > 0) {
       this.staminaRegenDelayTimer -= dt;
     } else if (this.state === 'idle' || this.state === 'run' || this.state === 'jump' || this.state === 'fall') {
-      this.stamina = Math.min(this.maxStamina, this.stamina + this.staminaRegen * dt);
+      this.stamina = Math.min(this.maxStamina, this.stamina + liveStaminaRegen * dt);
     }
     this.mana = Math.min(this.maxMana, this.mana + PLAYER_CONFIG.manaRegenPerSec * dt);
 
@@ -180,7 +183,7 @@ export class Player {
       case 'run':
       case 'jump':
       case 'fall': {
-        this.vx = moveAxis * PLAYER_CONFIG.moveSpeed;
+        this.vx = moveAxis * TUNING_CONFIG.moveSpeed;
         if (moveAxis !== 0) {
           this.facing = moveAxis > 0 ? 1 : -1;
         }
@@ -189,7 +192,7 @@ export class Player {
           this.dropThroughTimer = 0.22;
           this.onGround = false;
         } else if (this.coyoteTimer > 0 && input.consumeBuffered('jump')) {
-          this.vy = PLAYER_CONFIG.jumpVelocity;
+          this.vy = TUNING_CONFIG.jumpVelocity;
           this.onGround = false;
           this.coyoteTimer = 0;
           this.enterState('jump');
@@ -221,7 +224,7 @@ export class Player {
       }
 
       case 'roll': {
-        this.vx = this.facing * PLAYER_CONFIG.rollSpeed;
+        this.vx = this.facing * TUNING_CONFIG.rollSpeed;
         if (Math.random() < 0.45) {
           particles.emit(this.x + this.w * 0.5, this.y + this.h - 4, 1, {
             speedMin: 15,
@@ -277,7 +280,7 @@ export class Player {
               w: cfg.rangeX,
               h: cfg.rangeY,
             },
-            damage: Math.round(this.baseSwordDamage * cfg.damageMult),
+            damage: Math.round(this.baseSwordDamage * cfg.damageMult * TUNING_CONFIG.swordDamageScale),
             poiseDamage: cfg.poiseDamage,
             knockbackX: this.facing * (this.state === 'attack_heavy' ? 240 : 125),
             knockbackY: this.state === 'attack_heavy' ? -150 : -55,
@@ -364,7 +367,7 @@ export class Player {
       }
     }
 
-    this.vy = Math.min(PLAYER_CONFIG.maxFallSpeed, this.vy + PLAYER_CONFIG.gravity * dt);
+    this.vy = Math.min(PLAYER_CONFIG.maxFallSpeed, this.vy + TUNING_CONFIG.gravity * dt);
   }
 
   private enterState(next: PlayerState): void {
@@ -430,7 +433,7 @@ export class Player {
     const spell = SPELLS[spellId];
     const cx = this.x + this.w * 0.5 + this.facing * 24;
     const cy = this.y + this.h * 0.44;
-    const damage = Math.round(this.spellPower * spell.damageMultiplier);
+    const damage = Math.round(this.spellPower * spell.damageMultiplier * TUNING_CONFIG.spellDamageScale);
 
     if (spellId === 'ember_bolt') {
       projectiles.push(

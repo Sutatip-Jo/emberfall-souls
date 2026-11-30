@@ -8,7 +8,8 @@ export type ActionName =
   | 'heal'
   | 'interact'
   | 'nextSpell'
-  | 'toggleAiHud';
+  | 'toggleAiHud'
+  | 'toggleTuning';
 
 interface BufferedInput {
   action: ActionName;
@@ -57,7 +58,7 @@ export class InputManager {
 
   private onMouseDown = (e: MouseEvent): void => {
     // Ignore clicks on UI buttons/overlays
-    if ((e.target as HTMLElement)?.closest('button, .modal-panel')) {
+    if ((e.target as HTMLElement)?.closest('button, .modal-panel, .tuning-panel, input, label')) {
       return;
     }
     this.mouseJustPressed.add(e.button);
@@ -107,6 +108,9 @@ export class InputManager {
       case 'Digit3':
       case 'Digit4':
         this.pushBuffer('nextSpell');
+        break;
+      case 'F2':
+        this.pushBuffer('toggleTuning');
         break;
       case 'F3':
         this.pushBuffer('toggleAiHud');

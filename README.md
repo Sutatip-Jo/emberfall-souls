@@ -44,6 +44,7 @@ For a PC game developed nearly **100% by AI** (especially for developers coming 
 | Cycle Spell | `Tab` / `1-4` | `LT` / `L2` |
 | Crimson Flask (Heal) | `R` / `H` | `Y` / `Triangle` |
 | Rest at Shrine | `E` / `F` | — |
+| Toggle Live Balance Tuner | `F2` | — |
 | Toggle AI Telemetry | `F3` | — |
 
 ---
@@ -69,7 +70,7 @@ To package or run as a standalone PC `.exe` desktop application:
 ```bash
 npm install -D electron electron-builder concurrently
 npm run pc:dev
-# or build installer:
+# or build installer (configured in electron-builder.yml):
 npm run pc:build
 ```
 
@@ -78,9 +79,9 @@ npm run pc:build
 ## Project Structure
 
 - `src/engine/` — Input buffering (`InputManager`), procedural Web Audio (`AudioEngine`), `Camera2D`, hybrid PC/browser `SaveSystem`, core types
-- `src/data/` — Frame data, RPG attribute formulas, spells, enemy/boss archetypes, world map layout
+- `src/data/` — Frame data, live tuning (`tuningConfig.ts`), EN/TH localization (`locale.ts`), RPG attribute formulas, spells, enemy/boss archetypes, world map layout
 - `src/game/` — `Player`, `Enemy`, `AdaptiveBossAI`, `Projectile`, `ParticleSystem`, `World`, `GameEngine`
-- `src/ui/` — Dark Fantasy HUD, Bonfire Level-Up Sanctuary, Boss Health Bar, AI Telemetry Panel
+- `src/ui/` — Dark Fantasy HUD, Live Balance Tuner (`F2`), Bonfire Level-Up Sanctuary, Boss Health Bar, AI Telemetry Panel (`F3`)
 - `electron/` — Native PC desktop window and file save IPC bridge
-- `docs/` — [Game Design Document](docs/GAME_DESIGN.md) & [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md)
+- `docs/` — [Game Design Document](docs/GAME_DESIGN.md), [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md), & [Publishing Roadmap](docs/PUBLISHING_ROADMAP.md)
 - `tests/` — Headless Vitest suites for Soulslike combat and Adaptive Boss AI

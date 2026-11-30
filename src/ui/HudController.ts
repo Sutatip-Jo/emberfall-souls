@@ -1,5 +1,7 @@
+import { LanguageCode, LOCALES } from '../data/locale';
 import { getLevelUpCost } from '../data/playerConfig';
 import { SPELLS } from '../data/spells';
+import { LiveTuningConfig, resetTuningConfig, TUNING_CONFIG } from '../data/tuningConfig';
 import { PlayerAttributes } from '../engine/types';
 import { GameEngine, HudStateSnapshot } from '../game/GameEngine';
 
@@ -25,6 +27,7 @@ export class HudController {
   private aiHabit = document.getElementById('ai-habit')!;
   private aiLastMove = document.getElementById('ai-last-move')!;
   private aiReason = document.getElementById('ai-reason')!;
+  private tuningPanel = document.getElementById('tuning-panel')!;
 
   private interactPrompt = document.getElementById('interact-prompt')!;
   private loreToast = document.getElementById('lore-toast')!;
@@ -42,6 +45,7 @@ export class HudController {
   private hudVitals = document.getElementById('hud-vitals')!;
   private hudSouls = document.getElementById('hud-souls')!;
   private titleScreen = document.getElementById('title-screen')!;
+  private lang: LanguageCode = (localStorage.getItem('emberfall_lang') as LanguageCode) || 'en';
 
   constructor(private engine: GameEngine, onStart: () => void, onReset: () => Promise<void>) {
     document.getElementById('btn-start-game')!.addEventListener('click', () => {
@@ -55,11 +59,21 @@ export class HudController {
       void onReset();
     });
 
+    document.getElementById('btn-lang-toggle')!.addEventListener('click', () => {
+      this.lang = this.lang === 'en' ? 'th' : 'en';
+      localStorage.setItem('emberfall_lang', this.lang);
+      this.applyLocalization();
+    });
+
     const muteBtn = document.getElementById('btn-mute')!;
     muteBtn.addEventListener('click', () => {
       const next = !this.engine.audio.isMuted();
       this.engine.audio.setMuted(next);
       muteBtn.textContent = next ? 'Audio: OFF' : 'Audio: ON';
+    });
+
+    document.getElementById('btn-tuning')!.addEventListener('click', () => {
+      this.engine.showTuningPanel = !this.engine.showTuningPanel;
     });
 
     document.getElementById('btn-ai-hud')!.addEventListener('click', () => {
@@ -82,6 +96,83 @@ export class HudController {
         this.engine.levelUpAttribute(attr);
       });
     });
+
+    this.bindTuningControls();
+    this.applyLocalization();
+  }
+
+  private bindTuningControls(): void {
+    const inputs = document.querySelectorAll<HTMLInputElement>('[data-tune]');
+    inputs.forEach((input) => {
+      input.addEventListener('input', () => {
+        const key = input.dataset.tune as keyof LiveTuningConfig;
+        const val = Number(input.value);
+        (TUNING_CONFIG[key] as number) = val;
+        const label = document.getElementById(`val-${key}`);
+        if (label) {
+          label.textContent = val % 1 === 0 ? String(val) : val.toFixed(2);
+        }
+      });
+    });
+
+    const hitboxChk = document.getElementById('chk-hitboxes') as HTMLInputElement;
+    hitboxChk.addEventListener('change', () => {
+      TUNING_CONFIG.showHitboxes = hitboxChk.checked;
+    });
+
+    document.getElementById('btn-tune-reset')!.addEventListener('click', () => {
+      resetTuningConfig();
+      inputs.forEach((input) => {
+        const key = input.dataset.tune as keyof LiveTuningConfig;
+        const val = TUNING_CONFIG[key] as number;
+        input.value = String(val);
+        const label = document.getElementById(`val-${key}`);
+        if (label) {
+          label.textContent = val % 1 === 0 ? String(val) : val.toFixed(2);
+        }
+      });
+      hitboxChk.checked = false;
+    });
+
+    const copyBtn = document.getElementById('btn-tune-copy')!;
+    copyBtn.addEventListener('click', () => {
+      void navigator.clipboard?.writeText(JSON.stringify(TUNING_CONFIG, null, 2));
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy JSON';
+      }, 1200);
+    });
+  }
+
+  private applyLocalization(): void {
+    const loc = LOCALES[this.lang];
+    document.getElementById('title-crest')!.textContent = loc.crest;
+    document.getElementById('title-tagline')!.textContent = loc.tagline;
+    document.getElementById('btn-start-game')!.textContent = loc.startBtn;
+    document.getElementById('btn-reset-save')!.textContent = loc.resetBtn;
+    document.getElementById('btn-lang-toggle')!.textContent = loc.langBtn;
+
+    const controlsGrid = document.getElementById('controls-grid')!;
+    controlsGrid.innerHTML = loc.controls
+      .map(([name, key]) => `<div><span>${name}</span><strong>${key}</strong></div>`)
+      .join('');
+
+    document.querySelector('.slot-title')!.textContent = loc.flaskLabel;
+    document.querySelector('.soul-label')!.textContent = loc.soulsLabel;
+    document.getElementById('shrine-title')!.textContent = loc.shrineTitle;
+    document.getElementById('shrine-sub')!.textContent = loc.shrineSub;
+    document.getElementById('shrine-avail-label')!.textContent = loc.availSouls;
+    document.getElementById('shrine-cost-label')!.textContent = loc.nextCost;
+    document.getElementById('btn-leave-bonfire')!.textContent = loc.riseBtn;
+
+    document.getElementById('lbl-vitality')!.textContent = loc.attrVitality[0];
+    document.getElementById('sub-vitality')!.textContent = loc.attrVitality[1];
+    document.getElementById('lbl-endurance')!.textContent = loc.attrEndurance[0];
+    document.getElementById('sub-endurance')!.textContent = loc.attrEndurance[1];
+    document.getElementById('lbl-strength')!.textContent = loc.attrStrength[0];
+    document.getElementById('sub-strength')!.textContent = loc.attrStrength[1];
+    document.getElementById('lbl-intelligence')!.textContent = loc.attrIntelligence[0];
+    document.getElementById('sub-intelligence')!.textContent = loc.attrIntelligence[1];
   }
 
   public sync(snap: HudStateSnapshot): void {
@@ -95,7 +186,8 @@ export class HudController {
     this.staminaText.textContent = `${snap.stamina} / ${snap.maxStamina}`;
 
     this.flaskCount.textContent = String(snap.flaskCharges);
-    this.spellName.textContent = SPELLS[snap.selectedSpell].name;
+    this.spellName.textContent =
+      this.lang === 'th' ? SPELLS[snap.selectedSpell].thaiName : SPELLS[snap.selectedSpell].name;
     this.soulsValue.textContent = snap.souls.toLocaleString();
     this.playerLevel.textContent = String(snap.level);
 
@@ -109,7 +201,10 @@ export class HudController {
       this.bossHud.classList.add('hidden');
     }
 
-    // AI Telemetry Overlay
+    // Live Tuner Panel (F2)
+    this.tuningPanel.classList.toggle('hidden', !snap.showTuningPanel);
+
+    // AI Telemetry Overlay (F3)
     if (snap.showAiTelemetry) {
       this.aiPanel.classList.remove('hidden');
       if (snap.boss.telemetry) {
@@ -125,7 +220,7 @@ export class HudController {
 
     // Prompts & Lore
     if (snap.nearbyPrompt) {
-      this.interactPrompt.textContent = snap.nearbyPrompt;
+      this.interactPrompt.textContent = LOCALES[this.lang].restPrompt;
       this.interactPrompt.classList.remove('hidden');
     } else {
       this.interactPrompt.classList.add('hidden');

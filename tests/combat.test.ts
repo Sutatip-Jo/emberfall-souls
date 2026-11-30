@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_DT, PLAYER_CONFIG } from '../src/data/playerConfig';
+import { resetTuningConfig, TUNING_CONFIG } from '../src/data/tuningConfig';
 import { GameEngine } from '../src/game/GameEngine';
 
 describe('Soulslike Combat & Soul Life Mechanics', () => {
@@ -82,5 +83,20 @@ describe('Soulslike Combat & Soul Life Mechanics', () => {
     expect(engine.player.flaskCharges).toBe(PLAYER_CONFIG.flask.maxCharges);
     expect(enemy.state).toBe('patrol');
     expect(enemy.hp).toBe(enemy.maxHp);
+  });
+
+  it('applies LiveTuningConfig sword damage scaling and resets cleanly', () => {
+    const engine = new GameEngine();
+    TUNING_CONFIG.swordDamageScale = 2.0;
+
+    engine.input.pushBuffer('lightAttack');
+    for (let i = 0; i < 8; i++) {
+      engine.fixedUpdate(FIXED_DT);
+      if (engine.player.activeHitbox) break;
+    }
+
+    expect(engine.player.activeHitbox?.damage).toBe(Math.round(engine.player.baseSwordDamage * 2.0));
+    resetTuningConfig();
+    expect(TUNING_CONFIG.swordDamageScale).toBe(1.0);
   });
 });

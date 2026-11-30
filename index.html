@@ -55,9 +55,46 @@
         <div class="level-badge">Level <span id="player-level">1</span></div>
         <div class="mini-actions">
           <button id="btn-mute" class="hud-btn" type="button">Audio: ON</button>
-          <button id="btn-ai-hud" class="hud-btn" type="button">AI Telemetry [F3]</button>
+          <button id="btn-tuning" class="hud-btn" type="button">Tune [F2]</button>
+          <button id="btn-ai-hud" class="hud-btn" type="button">AI [F3]</button>
         </div>
       </div>
+
+      <!-- Live Balance & Physics Tuner Panel (F2) -->
+      <aside id="tuning-panel" class="tuning-panel hidden">
+        <div class="ai-header">LIVE BALANCE TUNER [F2]</div>
+        <div class="tuner-list">
+          <label>Move Speed <span id="val-moveSpeed">285</span>
+            <input type="range" data-tune="moveSpeed" min="180" max="420" step="5" value="285" />
+          </label>
+          <label>Gravity <span id="val-gravity">1680</span>
+            <input type="range" data-tune="gravity" min="1000" max="2400" step="20" value="1680" />
+          </label>
+          <label>Roll i-frames (s) <span id="val-rollIFramesEnd">0.28</span>
+            <input type="range" data-tune="rollIFramesEnd" min="0.14" max="0.36" step="0.01" value="0.28" />
+          </label>
+          <label>Sword Damage Scale <span id="val-swordDamageScale">1.00</span>
+            <input type="range" data-tune="swordDamageScale" min="0.5" max="2.5" step="0.05" value="1" />
+          </label>
+          <label>Spell Damage Scale <span id="val-spellDamageScale">1.00</span>
+            <input type="range" data-tune="spellDamageScale" min="0.5" max="2.5" step="0.05" value="1" />
+          </label>
+          <label>Enemy Speed Scale <span id="val-enemySpeedScale">1.00</span>
+            <input type="range" data-tune="enemySpeedScale" min="0.5" max="1.6" step="0.05" value="1" />
+          </label>
+          <label>Game Time Scale <span id="val-gameTimeScale">1.00</span>
+            <input type="range" data-tune="gameTimeScale" min="0.3" max="1.5" step="0.05" value="1" />
+          </label>
+          <label class="tuner-check">
+            <input type="checkbox" id="chk-hitboxes" />
+            <span>Show Hitboxes &amp; i-frames</span>
+          </label>
+        </div>
+        <div class="tuner-actions">
+          <button id="btn-tune-copy" class="hud-btn" type="button">Copy JSON</button>
+          <button id="btn-tune-reset" class="hud-btn" type="button">Reset</button>
+        </div>
+      </aside>
 
       <!-- Adaptive Boss AI Telemetry Overlay (F3) -->
       <aside id="ai-telemetry-panel" class="ai-panel hidden">
@@ -95,41 +132,41 @@
       <!-- Bonfire Sanctuary Level-Up Modal -->
       <div id="bonfire-modal" class="modal-overlay hidden">
         <div class="modal-panel">
-          <h2>ASHEN SHRINE SANCTUARY</h2>
-          <p class="modal-sub">Channel Soul Essence into vessel strength. Enemies outside have risen anew.</p>
+          <h2 id="shrine-title">ASHEN SHRINE SANCTUARY</h2>
+          <p id="shrine-sub" class="modal-sub">Channel Soul Essence into vessel strength. Enemies outside have risen anew.</p>
           <div class="sanctuary-stats">
-            <span>Available Souls: <strong id="bf-souls">0</strong></span>
-            <span>Next Level Cost: <strong id="bf-cost">80</strong></span>
+            <span><span id="shrine-avail-label">Available Souls:</span> <strong id="bf-souls">0</strong></span>
+            <span><span id="shrine-cost-label">Next Level Cost:</span> <strong id="bf-cost">80</strong></span>
           </div>
           <div class="attr-list">
             <div class="attr-row">
               <div>
-                <strong>Vitality</strong>
-                <small>Max Health</small>
+                <strong id="lbl-vitality">Vitality</strong>
+                <small id="sub-vitality">Max Health</small>
               </div>
               <span id="attr-vitality">10</span>
               <button class="upgrade-btn" data-attr="vitality" type="button">+1</button>
             </div>
             <div class="attr-row">
               <div>
-                <strong>Endurance</strong>
-                <small>Max Stamina & Regen</small>
+                <strong id="lbl-endurance">Endurance</strong>
+                <small id="sub-endurance">Max Stamina & Regen</small>
               </div>
               <span id="attr-endurance">10</span>
               <button class="upgrade-btn" data-attr="endurance" type="button">+1</button>
             </div>
             <div class="attr-row">
               <div>
-                <strong>Strength</strong>
-                <small>Sword Damage</small>
+                <strong id="lbl-strength">Strength</strong>
+                <small id="sub-strength">Sword Damage</small>
               </div>
               <span id="attr-strength">10</span>
               <button class="upgrade-btn" data-attr="strength" type="button">+1</button>
             </div>
             <div class="attr-row">
               <div>
-                <strong>Intelligence</strong>
-                <small>Max Mana & Spell Power</small>
+                <strong id="lbl-intelligence">Intelligence</strong>
+                <small id="sub-intelligence">Max Mana & Spell Power</small>
               </div>
               <span id="attr-intelligence">10</span>
               <button class="upgrade-btn" data-attr="intelligence" type="button">+1</button>
@@ -144,12 +181,12 @@
       <!-- Title Screen -->
       <div id="title-screen" class="title-overlay">
         <div class="title-card">
-          <div class="title-crest">2D DARK FANTASY SOULSLIKE</div>
+          <div id="title-crest" class="title-crest">2D DARK FANTASY SOULSLIKE</div>
           <h1>EMBERFALL SOULS</h1>
-          <p class="title-tagline">
+          <p id="title-tagline" class="title-tagline">
             Steel, Sorcery, and Adaptive Bosses in a Shattered Ashen Kingdom.
           </p>
-          <div class="controls-grid">
+          <div id="controls-grid" class="controls-grid">
             <div><span>Move / Jump</span><strong>A D / Space</strong></div>
             <div><span>Dodge Roll (i-frames)</span><strong>Shift</strong></div>
             <div><span>Light / Heavy Sword</span><strong>J / U or Mouse</strong></div>
@@ -160,6 +197,7 @@
           <div class="title-actions">
             <button id="btn-start-game" class="primary-btn" type="button">Enter the Ashen Kingdom</button>
             <button id="btn-reset-save" class="secondary-btn" type="button">New Pilgrimage (Reset Save)</button>
+            <button id="btn-lang-toggle" class="secondary-btn" type="button">Language: EN</button>
           </div>
         </div>
       </div>

@@ -207,6 +207,57 @@ body,
   font-style: italic;
 }
 
+.tuning-panel {
+  position: fixed;
+  left: 20px;
+  top: 235px;
+  width: 280px;
+  background: rgba(12, 10, 11, 0.92);
+  border: 1px solid var(--border-bronze);
+  padding: 12px 14px;
+  font-size: 11px;
+  z-index: 15;
+}
+
+.tuner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tuner-list label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+}
+
+.tuner-list label span {
+  color: var(--gold);
+  float: right;
+  font-weight: 600;
+}
+
+.tuner-list input[type='range'] {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.tuner-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  color: var(--parchment) !important;
+  cursor: pointer;
+}
+
+.tuner-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 .boss-hud {
   position: fixed;
   bottom: 34px;

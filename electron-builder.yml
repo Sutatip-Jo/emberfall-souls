@@ -1,0 +1,24 @@
+appId: com.emberfallsouls.game
+productName: Emberfall Souls
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+win:
+  target:
+    - nsis
+    - portable
+  artifactName: "${productName}-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  target:
+    - AppImage
+  category: Game
+mac:
+  target:
+    - dmg
+  category: public.app-category.action-games

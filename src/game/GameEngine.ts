@@ -1,5 +1,6 @@
 import { ENEMY_SPAWNS, BONFIRES, BOSS_ARENA_TRIGGER_X, GROUND_Y, WORLD_HEIGHT } from '../data/worldMap';
 import { getLevelUpCost } from '../data/playerConfig';
+import { TUNING_CONFIG } from '../data/tuningConfig';
 import { AudioEngine } from '../engine/AudioEngine';
 import { Camera2D } from '../engine/Camera2D';
 import { InputManager } from '../engine/InputManager';
@@ -40,6 +41,7 @@ export interface HudStateSnapshot {
   bonfireMenuOpen: boolean;
   bannerMessage: { title: string; subtitle: string; kind: 'death' | 'victory' | 'reclaim' | 'bonfire' } | null;
   showAiTelemetry: boolean;
+  showTuningPanel: boolean;
   playTimeSeconds: number;
 }
 
@@ -57,6 +59,7 @@ export class GameEngine {
   public droppedSouls: DroppedSouls | null = null;
   public bonfireMenuOpen = false;
   public showAiTelemetry = false;
+  public showTuningPanel = false;
   public hitstopTimer = 0;
 
   private bannerTimer = 0;
@@ -117,13 +120,18 @@ export class GameEngine {
     this.player.state = 'idle';
   }
 
-  public fixedUpdate(dt: number, viewW = 1280, viewH = 720): void {
-    this.input.update(dt);
-    this.saveData.playTimeSeconds += dt;
+  public fixedUpdate(rawDt: number, viewW = 1280, viewH = 720): void {
+    this.input.update(rawDt);
 
     if (this.input.consumeBuffered('toggleAiHud')) {
       this.showAiTelemetry = !this.showAiTelemetry;
     }
+    if (this.input.consumeBuffered('toggleTuning')) {
+      this.showTuningPanel = !this.showTuningPanel;
+    }
+
+    const dt = rawDt * TUNING_CONFIG.gameTimeScale;
+    this.saveData.playTimeSeconds += dt;
 
     if (this.bannerTimer > 0) {
       this.bannerTimer -= dt;
@@ -176,9 +184,10 @@ export class GameEngine {
 
     // Update Enemies
     const pCenter = this.player.getCenter();
+    const enemyDt = dt * TUNING_CONFIG.enemySpeedScale;
     for (const enemy of this.enemies) {
-      enemy.update(dt, pCenter, this.player.state !== 'dead', this.audio, this.particles, this.projectiles);
-      this.world.resolvePhysics(enemy, dt, false);
+      enemy.update(enemyDt, pCenter, this.player.state !== 'dead', this.audio, this.particles, this.projectiles);
+      this.world.resolvePhysics(enemy, enemyDt, false);
     }
 
     // Update Projectiles
@@ -523,6 +532,7 @@ export class GameEngine {
       bonfireMenuOpen: this.bonfireMenuOpen,
       bannerMessage: this.bannerMessage,
       showAiTelemetry: this.showAiTelemetry,
+      showTuningPanel: this.showTuningPanel,
       playTimeSeconds: this.saveData.playTimeSeconds,
     };
   }
@@ -545,5 +555,39 @@ export class GameEngine {
     }
 
     this.particles.render(ctx, camX, camY);
+
+    if (TUNING_CONFIG.showHitboxes) {
+      this.renderDebugHitboxes(ctx, camX, camY);
+    }
+  }
+
+  private renderDebugHitboxes(ctx: CanvasRenderingContext2D, camX: number, camY: number): void {
+    ctx.save();
+    ctx.lineWidth = 1.5;
+
+    // Player hurtbox (green, cyan when i-frames active)
+    const pr = this.player.getRect();
+    ctx.strokeStyle = this.player.isInvulnerable() ? '#22d3ee' : '#4ade80';
+    ctx.strokeRect(pr.x - camX, pr.y - camY, pr.w, pr.h);
+
+    if (this.player.activeHitbox) {
+      const hr = this.player.activeHitbox.rect;
+      ctx.strokeStyle = '#facc15';
+      ctx.strokeRect(hr.x - camX, hr.y - camY, hr.w, hr.h);
+    }
+
+    for (const e of this.enemies) {
+      if (!e.isAlive) continue;
+      const er = e.getRect();
+      ctx.strokeStyle = '#f87171';
+      ctx.strokeRect(er.x - camX, er.y - camY, er.w, er.h);
+      if (e.activeHitbox) {
+        const eh = e.activeHitbox.rect;
+        ctx.strokeStyle = e.activeHitbox.isParryable ? '#fbbf24' : '#ef4444';
+        ctx.strokeRect(eh.x - camX, eh.y - camY, eh.w, eh.h);
+      }
+    }
+
+    ctx.restore();
   }
 }
