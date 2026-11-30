@@ -44,8 +44,8 @@
 ## 4. Simplification & Readability Rules
 
 1. **Simplified Bark & Leaf Shapes**:
-   - Tree trunks and leaf clusters MUST use **clean, readable silhouettes and broad pixel shading** rather than noisy hyper-detailed bark cracks or individual tiny leaves.
+   - Tree trunks and leaf clusters MUST use **clean, readable silhouettes and broad anime pixel shading** rather than noisy hyper-detailed bark cracks or tiny stray leaf noise.
 2. **Black Architecture**:
    - Ancient domes, columns, and ruined halls read as **near-black silhouettes** so the foreground plane and midground ruins never visually compete with combat.
 3. **Reference Archive**:
-   - `v3` (`world1_v3_*`) is preserved as the **layout & scale composition reference**; `v4` (`world1_v4_*`) defines the **Production Unlit Near-Monochrome Target**.
+   - `v3` (`world1_v3_*`) preserves the **layout & scale composition reference**; `v4` (`world1_v4_*`) defines the **Unlit Near-Monochrome palette**; **`v6` (`world1_anime_pixel_v6`)** is the **HD Anime Pixel / Anime Game Stage Target** matching the `128px` Female Void-Aura Knight.

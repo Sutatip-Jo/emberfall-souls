@@ -29,8 +29,8 @@
 
 ---
 
-## 2. Scale & Rendering Standard (LOCKED: ~116–128 Screen px)
+## 2. Scale & Rendering Standard (LOCKED: 128px HD Anime Pixel Female Primary)
 
-- **Logical Art Viewport**: **`640 × 360`** rendered at **`2x` scale (`1280 × 720` / `~768p`)**.
-- **Hero Standing Height**: **`~58–64` logical units** (`~116–128` screen px on `768p` World 1 `v5` scene).
-- **Workflow**: Finalize **illustrated Anime Game Character Art** (Male & Female) in the Monochrome Studio Room BEFORE converting into game-ready Idle / Run / Combat animations.
+- **Primary Protagonist Variant**: **Female Void-Aura Vessel Knight (`~100 × 128 px` HD Anime Pixel Sprite)** rendered crisply at **`1x` pixel fidelity (`~128 screen px` standing height on `1280 × 720` / `~768p`)** so helmet fractures, spectral cyan eyes, silver hair strands, single-glyph plate runes, and flared tassets stay legible without robotic blockiness.
+- **Stage Pixel Harmony**: Matches **World 1 `v6` HD Anime Pixel** architecture & foliage linework (`1px–2px` fine pixel detail rather than coarse `3–4px` retro blocks).
+- **Workflow Status**: Anime Concept Art (`Female` & `Male`) + `128px` Pixel Preview + `World 1 v6` Anime Pixel stage check **Approved / Locked** -> Ready for **128px Female Idle Animation** & Left/Right forest parallax expansion.
