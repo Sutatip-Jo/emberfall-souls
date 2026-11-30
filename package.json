@@ -1,0 +1,22 @@
+{
+  "name": "emberfall-souls",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2D Side-Scrolling Dark Fantasy Sword & Magic Soulslike Action RPG designed for PC and AI-driven development",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pc:dev": "concurrently \"vite\" \"electron .\"",
+    "pc:build": "npm run build && electron-builder"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
