@@ -79,9 +79,9 @@ npm run pc:build
 ## Project Structure
 
 - `src/engine/` — Input buffering (`InputManager`), procedural Web Audio (`AudioEngine`), `Camera2D`, hybrid PC/browser `SaveSystem`, core types
-- `src/data/` — Frame data, live tuning (`tuningConfig.ts`), EN/TH localization (`locale.ts`), RPG attribute formulas, spells, enemy/boss archetypes, world map layout
-- `src/game/` — `Player`, `Enemy`, `AdaptiveBossAI`, `Projectile`, `ParticleSystem`, `World`, `GameEngine`
+- `src/data/` — Frame data, morphing weapons (`weapons.ts`), Skill Tree (`skillTree.ts`), live tuning (`tuningConfig.ts`), EN/TH localization (`locale.ts`), spells, enemy/boss archetypes, world map layout
+- `src/game/` — `Player`, `SkillMergeSystem`, `Enemy`, `AdaptiveBossAI`, `Projectile`, `ParticleSystem`, `World`, `GameEngine`
 - `src/ui/` — Dark Fantasy HUD, Live Balance Tuner (`F2`), Bonfire Level-Up Sanctuary, Boss Health Bar, AI Telemetry Panel (`F3`)
 - `electron/` — Native PC desktop window and file save IPC bridge
-- `docs/` — [Theme & Art Bible](docs/theme.md), [Model & Animation Spec](docs/model_spec.md), [World 1 Scene Spec](docs/world1_spec.md), [Shader & Lighting Spec](docs/shader_lighting_spec.md), [Game Design Document](docs/GAME_DESIGN.md), [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md), & [Publishing Roadmap](docs/PUBLISHING_ROADMAP.md)
-- `tests/` — Headless Vitest suites for Soulslike combat and Adaptive Boss AI
+- `docs/` — [Theme & Art Bible](docs/theme.md), [Model & Animation Spec](docs/model_spec.md), [Skill Tree & Ultimate Merge](docs/SKILL_TREE_AND_ULTIMATE.md), [World 1 Scene Spec](docs/world1_spec.md), [Shader & Lighting Spec](docs/shader_lighting_spec.md), [Game Design Document](docs/GAME_DESIGN.md), [AI Development Guide](docs/AI_DEVELOPMENT_GUIDE.md), & [Publishing Roadmap](docs/PUBLISHING_ROADMAP.md)
+- `tests/` — Headless Vitest suites for Soulslike combat, Skill Merge system, and Adaptive Boss AI
