@@ -4,22 +4,18 @@
 
 ---
 
-## 1. Visual Target (`v4` Production Spec vs `v3` Layout Ref)
+## 1. Visual Target (`v4/v5` Production Spec)
 
-- **Composition & Scale Reference (`v3`)**: Preserves the approved `1,000-year` scale where colossal leafy trees tower above the shattered central palace dome and scattered left/right ruins.
-- **Production Visual Style (`v4`)**:
-  1. **Near-Monochrome ("Almost B&W")**: Heavily reduced color saturation across the entire scene, leaving only faint lingering color.
-  2. **Simplified Tree Details**: Cleaner, less busy trunk bark and broader leaf clusters; trunk tone shifted darker toward **dark brownish-black (`#130F0D`)**.
-  3. **Unlit Foliage & No Baked Light**: Remove baked sunbeams and bright leaf highlights—leaves stay in **flat unlit muted dark-green (`#1D261F` – `#2B362D`)** so real-time game Lights/Shaders handle all illumination.
-  4. **Black Architecture**: Palace dome, arches, obelisks, and columns rendered in **near-black (`#0A0A0D` – `#191B1F`)**.
-  5. **Brighter Pale Cream-White Sky**: Background luminous mist shifted slightly whiter/paler warm off-white (`#EAE7DA` → `#F4F2E8`).
+1. **Near-Monochrome ("Almost B&W") + Tuned Muted Sky**: Heavily reduced saturation across static art; background sky lowered ~40% toward muted dark-slate mist (`#748872`–`#8A9684` after shader) so it never looks blinding white.
+2. **Simplified Tree Details & Black Ruins**: Cleaner bark & foliage clusters; dark brownish-black trunks (`#130F0D`); near-black stone architecture (`#0A0A0D`–`#191B1F`).
+3. **Unlit Foliage**: Static leaves stay flat/unlit (`#1D261F`–`#2B362D`) so runtime **Preset B + Preset C** shaders drive all illumination.
 
 ---
 
-## 2. World 1 Segment Layout (`Left → Center → Right`)
+## 2. World 1 Segment & Gameplay Layout (`Left → Center → Right`)
 
-| Order | Segment ID | Visual Composition |
+| Order | Segment ID | Visual & Level Design Features |
 | :---: | :--- | :--- |
-| **1** | `W1-L` (`world1_v4_left_forest`) | Simplified dark brown-black colossal trunks, unlit muted-green foliage, black fallen half-dome & rune obelisk against pale cream-white mist |
-| **2** | `W1-C` (`world1_v4_center_dome`) | Near-black shattered palace dome dwarfed by simplified colossal 1,000-year trees; unlit dark mossy vines & pale misty sky (no baked sunbeams) |
-| **3** | `W1-R` (`world1_v4_right_forest`) | Simplified colossal trunks, unlit muted foliage, black collapsed dome ribs, fallen pillars & rune stones against pale mist |
+| **1** | `W1-L` (`world1_v5_left_cave`) | Simplified dark trunks, fallen half-dome & obelisk, plus a **modest collapsed cave-pit drop-down** (`~192px` wide broken stone chasm with hanging roots) leading to the lower cavern route |
+| **2** | `W1-C` (`world1_v5_center_platforms`) | Near-black shattered palace dome with **4 staggered *Silksong / Hollow Knight*-style mossy stone jump platforms** along the inner arches + central jade-lit Sanctuary altar |
+| **3** | `W1-R` (`world1_v4_right_forest`) | Simplified colossal trunks, black collapsed dome ribs, fallen pillars & rune stones leading toward the Sanctum Boss Arena |
