@@ -7,10 +7,11 @@
 ## 1. Core Fantasy & Emotional Tone
 
 - **Genre**: 2D Side-Scrolling Fantasy Sword & Magic Soulslike
+- **Art Style Direction**: **Anime Game / Anime Illustration** (clean expressive anime proportions, sharp cel/painterly linework, and agile knight armor silhouettes inspired by *Sword Art Online: Alicization [Alice]* & *DanMachi [Ais Wallenstein]*, reimagined in a muted dark/near-monochrome aesthetic — NOT heavy western realism).
 - **World Premise ("1,000 Years After the Fall — Near-Monochrome Living Ruin")**:
   - A millennium after the ancient arcane civilization collapsed, colossal living trees have reclaimed the shattered domes and stone cities.
   - **Visual Aesthetic ("Almost Black & White, with Lingering Color")**:
-    - The world is rendered in a **heavily desaturated, near-monochrome palette** where buildings and giant tree trunks read as deep dark silhouettes against a **bright, pale warm-ivory misty sky**.
+    - The world is rendered in a **heavily desaturated, near-monochrome palette** where buildings and giant tree trunks read as deep dark silhouettes against a **muted misty backdrop**.
     - Only **subtle lingering color** remains in the unlit muted-green foliage, faint dark-brownish bark, and dormant rune traces—creating high atmospheric contrast while keeping the scene calm and uncluttered.
 
 ---
